@@ -1,59 +1,109 @@
-# S5act2BootstrapAnim
+# Base 5.2 — Bootstrap y Animaciones en Angular 18
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.1.6.
+## Objetivo
 
-## Development server
+Desarrollar una aplicación Angular que utilice **Bootstrap** para un diseño responsivo y **animaciones de Angular** para mejorar la experiencia de usuario.
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
+## Tecnologías y conceptos aplicados
+
+- Angular 18 (standalone components, `@if`, `@for`)
+- Bootstrap 5 (grid, navbar, cards, utilidades)
+- Angular Animations (`trigger`, `transition`, `style`, `animate`, `query`, `stagger`)
+- Ruteo básico con transiciones de página
+
+---
+
+## Instalación y ejecución
+
+```
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### abrir en http://localhost:4200
 
-## Code scaffolding
+## Integración de Bootstrap
+Bootstrap se instaló por npm y se importó en src/styles.css:
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
 ```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
+@import "bootstrap/dist/css/bootstrap.min.css";
 ```
+Ejemplo de uso en navbar:
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
+<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">Base 5.2</a>
+    <div class="ms-auto">
+      <a class="btn btn-outline-light btn-sm me-2" routerLink="/">Inicio</a>
+      <a class="btn btn-primary btn-sm" routerLink="/gallery">Galería</a>
+    </div>
+  </div>
+</nav>
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
+# Animaciones en Angular
+## 1. Transiciones de página (app.ts)
 ```
+animations: [
+  trigger('routeAnim', [
+    transition('* <=> *', [
+      query(':enter, :leave', [
+        style({ position: 'absolute', left: 0, top: 0, width: '100%' })
+      ], { optional: true }),
+      group([
+        query(':leave', [
+          animate('250ms ease', style({ opacity: 0, transform: 'translateY(6px)' }))
+        ], { optional: true }),
+        query(':enter', [
+          style({ opacity: 0, transform: 'translateY(-6px)' }),
+          animate('300ms 80ms ease', style({ opacity: 1, transform: 'none' }))
+        ], { optional: true })
+      ])
+    ])
+  ])
+]
+```
+## 2. Entrada escalonada en Home (home.ts)
+```
+trigger('listIn', [
+  transition(':enter', [
+    query('.feat', [
+      style({ opacity: 0, transform: 'translateY(8px)' }),
+      stagger(80, animate('300ms ease', style({ opacity: 1, transform: 'none' })))
+    ])
+  ])
+])
+```
+## 3. Animación en Galería (gallery.ts)
+```
+trigger('gridIn', [
+transition(':enter', [
+query('.tile', [
+style({ opacity: 0, transform: 'scale(0.95)' }),
+stagger(50, animate('220ms ease', style({ opacity: 1, transform: 'scale(1)' })))
+])
+])
+])
+```
+## Rutas
+```
+export const routes: Routes = [
+{ path: '', loadComponent: () => import('./pages/home/home').then(m => m.HomeComponent) },
+{ path: 'gallery', loadComponent: () => import('./pages/gallery/gallery').then(m => m.GalleryComponent) },
+{ path: '**', redirectTo: '' }
+];
+```
+## Resultado
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Interfaz responsiva gracias a Bootstrap.
 
-## Additional Resources
+Transiciones suaves entre páginas.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Animación de entrada para cards y grid.
+
+Proyecto limpio, standalone y documentado.
+
+## Repositorio
+https://github.com/ivankomorales/s5act2
